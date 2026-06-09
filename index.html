@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA 2026 BetZone - বিশ্বকাপ বেটিং</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loader-content">
+    <div class="loader-ball"><i class="fas fa-futbol"></i></div>
+    <h2>FIFA 2026 BetZone</h2>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+
+<!-- Auth Modal -->
+<div id="auth-modal" class="modal hidden">
+  <div class="modal-overlay"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeAuthModal()"><i class="fas fa-times"></i></button>
+    <div class="auth-header">
+      <div class="auth-logo"><i class="fas fa-futbol"></i></div>
+      <h2>FIFA 2026 BetZone</h2>
+      <p>বিশ্বকাপ বেটিং এর সেরা প্ল্যাটফর্ম</p>
+    </div>
+    <button class="google-btn" onclick="signInWithGoogle()">
+      <img src="https://www.google.com/favicon.ico" alt="Google" width="20">
+      Google দিয়ে লগইন করুন
+    </button>
+    <p class="auth-note"><i class="fas fa-shield-alt"></i> ১০০% নিরাপদ ও সুরক্ষিত</p>
+  </div>
+</div>
+
+<!-- Bet Modal -->
+<div id="bet-modal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeBetModal()"></div>
+  <div class="modal-box bet-modal-box">
+    <button class="modal-close" onclick="closeBetModal()"><i class="fas fa-times"></i></button>
+    <div class="bet-modal-header">
+      <i class="fas fa-coins"></i>
+      <h3 id="bet-modal-title">বেট করুন</h3>
+    </div>
+    <div id="bet-modal-body"></div>
+  </div>
+</div>
+
+<!-- Deposit Modal -->
+<div id="deposit-modal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeDepositModal()"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeDepositModal()"><i class="fas fa-times"></i></button>
+    <h3 class="modal-title"><i class="fas fa-plus-circle"></i> ডিপোজিট</h3>
+    <div class="form-group">
+      <label>পরিমাণ (টাকা)</label>
+      <input type="number" id="deposit-amount" placeholder="১০০ - ১০০০০" min="100" max="100000">
+    </div>
+    <div class="quick-amounts">
+      <button onclick="setDepositAmount(500)">৳৫০০</button>
+      <button onclick="setDepositAmount(1000)">৳১,০০০</button>
+      <button onclick="setDepositAmount(2000)">৳২,০০০</button>
+      <button onclick="setDepositAmount(5000)">৳৫,০০০</button>
+    </div>
+    <button class="btn-primary full-width" onclick="processDeposit()">
+      <i class="fas fa-check"></i> ডিপোজিট নিশ্চিত করুন
+    </button>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div id="withdraw-modal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeWithdrawModal()"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeWithdrawModal()"><i class="fas fa-times"></i></button>
+    <h3 class="modal-title"><i class="fas fa-minus-circle"></i> উইথড্রো</h3>
+    <div class="form-group">
+      <label>পরিমাণ (টাকা)</label>
+      <input type="number" id="withdraw-amount" placeholder="সর্বনিম্ন ৫০০">
+    </div>
+    <p class="balance-hint">আপনার ব্যালেন্স: ৳<span id="modal-balance">0</span></p>
+    <button class="btn-danger full-width" onclick="processWithdraw()">
+      <i class="fas fa-check"></i> উইথড্রো নিশ্চিত করুন
+    </button>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div id="result-modal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeResultModal()"></div>
+  <div class="modal-box result-modal-box">
+    <div id="result-modal-body"></div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <i class="fas fa-futbol spinning"></i>
+    <span>FIFA <strong>2026</strong></span>
+    <span class="nav-badge">BetZone</span>
+  </div>
+  <div class="nav-links" id="nav-links">
+    <a href="#" onclick="showSection('live')" class="nav-link active" data-section="live">
+      <i class="fas fa-circle live-dot"></i> লাইভ বেট
+    </a>
+    <a href="#" onclick="showSection('schedule')" class="nav-link" data-section="schedule">
+      <i class="fas fa-calendar-alt"></i> সময়সূচি
+    </a>
+    <a href="#" onclick="showSection('groups')" class="nav-link" data-section="groups">
+      <i class="fas fa-layer-group"></i> গ্রুপ
+    </a>
+    <a href="#" onclick="showSection('knockout')" class="nav-link" data-section="knockout">
+      <i class="fas fa-trophy"></i> নকআউট
+    </a>
+    <a href="#" onclick="showSection('profile')" class="nav-link" data-section="profile" id="profile-nav">
+      <i class="fas fa-user-circle"></i> প্রোফাইল
+    </a>
+  </div>
+  <div class="nav-right">
+    <div id="nav-balance" class="nav-balance hidden">
+      <i class="fas fa-wallet"></i>
+      <span id="nav-balance-amount">৳০</span>
+    </div>
+    <button id="login-btn" class="btn-login" onclick="openAuthModal()">
+      <i class="fas fa-sign-in-alt"></i> লগইন
+    </button>
+    <div id="user-menu" class="user-menu hidden">
+      <img id="user-avatar" src="" alt="User">
+      <span id="user-name-short"></span>
+      <button onclick="signOut()" class="btn-logout"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+    <button class="hamburger" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu" class="mobile-menu hidden">
+  <a href="#" onclick="showSection('live'); toggleMobileMenu()"><i class="fas fa-circle live-dot"></i> লাইভ বেট</a>
+  <a href="#" onclick="showSection('schedule'); toggleMobileMenu()"><i class="fas fa-calendar-alt"></i> সময়সূচি</a>
+  <a href="#" onclick="showSection('groups'); toggleMobileMenu()"><i class="fas fa-layer-group"></i> গ্রুপ</a>
+  <a href="#" onclick="showSection('knockout'); toggleMobileMenu()"><i class="fas fa-trophy"></i> নকআউট</a>
+  <a href="#" onclick="showSection('profile'); toggleMobileMenu()"><i class="fas fa-user-circle"></i> প্রোফাইল</a>
+</div>
+
+<!-- Hero Banner -->
+<div class="hero-banner" id="hero-banner">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fas fa-star"></i> বিশ্বকাপ ২০২৬</div>
+    <h1>FIFA World Cup <span>2026</span></h1>
+    <p>USA · Canada · Mexico | ১১ জুন - ১৯ জুলাই ২০২৬</p>
+    <div class="hero-stats">
+      <div class="h-stat"><span id="total-matches-count">48</span><label>ম্যাচ</label></div>
+      <div class="h-stat"><span>32</span><label>দেশ</label></div>
+      <div class="h-stat"><span>3</span><label>দেশে অনুষ্ঠিত</label></div>
+    </div>
+    <button class="hero-btn" onclick="showSection('live')">
+      <i class="fas fa-gamepad"></i> এখনই বেট করুন
+    </button>
+  </div>
+  <div class="hero-decoration">
+    <div class="floating-ball b1"><i class="fas fa-futbol"></i></div>
+    <div class="floating-ball b2"><i class="fas fa-futbol"></i></div>
+    <div class="floating-ball b3"><i class="fas fa-futbol"></i></div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<main class="main-content">
+
+  <!-- Live Betting Section -->
+  <section id="section-live" class="section active">
+    <div class="section-header">
+      <h2><i class="fas fa-fire"></i> লাইভ বেটিং</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterMatches('all', this)">সব</button>
+        <button class="filter-tab" onclick="filterMatches('live', this)"><i class="fas fa-circle live-dot"></i> লাইভ</button>
+        <button class="filter-tab" onclick="filterMatches('upcoming', this)">আসছে</button>
+        <button class="filter-tab" onclick="filterMatches('finished', this)">শেষ</button>
+      </div>
+    </div>
+    <div id="live-matches" class="matches-grid">
+      <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> লোড হচ্ছে...</div>
+    </div>
+  </section>
+
+  <!-- Schedule Section -->
+  <section id="section-schedule" class="section">
+    <div class="section-header">
+      <h2><i class="fas fa-calendar-alt"></i> সম্পূর্ণ সময়সূচি</h2>
+    </div>
+    <div id="schedule-content">
+      <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> লোড হচ্ছে...</div>
+    </div>
+  </section>
+
+  <!-- Groups Section -->
+  <section id="section-groups" class="section">
+    <div class="section-header">
+      <h2><i class="fas fa-layer-group"></i> গ্রুপ স্ট্যান্ডিংস</h2>
+    </div>
+    <div id="groups-content" class="groups-grid">
+      <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> লোড হচ্ছে...</div>
+    </div>
+  </section>
+
+  <!-- Knockout Section -->
+  <section id="section-knockout" class="section">
+    <div class="section-header">
+      <h2><i class="fas fa-trophy"></i> নকআউট ব্র্যাকেট</h2>
+      <p class="section-subtitle">গ্রুপ পর্ব শেষ হলে আপডেট হবে</p>
+    </div>
+    <div id="knockout-content">
+      <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> লোড হচ্ছে...</div>
+    </div>
+  </section>
+
+  <!-- Profile Section -->
+  <section id="section-profile" class="section">
+    <div id="profile-content">
+      <div class="profile-login-prompt" id="profile-login-prompt">
+        <i class="fas fa-user-lock"></i>
+        <h3>লগইন প্রয়োজন</h3>
+        <p>প্রোফাইল দেখতে লগইন করুন</p>
+        <button class="btn-primary" onclick="openAuthModal()">লগইন করুন</button>
+      </div>
+      <div id="profile-main" class="hidden">
+        <!-- Profile content loaded dynamically -->
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <i class="fas fa-futbol"></i>
+      <span>FIFA 2026 BetZone</span>
+    </div>
+    <p class="footer-note"><i class="fas fa-exclamation-triangle"></i> এটি একটি বিনোদনমূলক প্ল্যাটফর্ম। দায়িত্বশীলভাবে বেট করুন।</p>
+    <div class="footer-links">
+      <a href="#">শর্তাবলী</a>
+      <a href="#">গোপনীয়তা</a>
+      <a href="#" onclick="openAdminPanel(); return false;" class="admin-link">
+        <i class="fas fa-shield-alt"></i> Admin
+      </a>
+    </div>
+    <p class="footer-copy">© 2026 FIFA BetZone. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

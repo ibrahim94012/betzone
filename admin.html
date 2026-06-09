@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - FIFA 2026 BetZone</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #00c853; --green-dark: #00952e;
+  --gold: #ffd600; --red: #f44336;
+  --blue: #1565c0; --orange: #ff9800;
+  --dark: #0a0e1a; --dark2: #111827; --dark3: #1a2236;
+  --card-bg: #151d2e; --card-border: rgba(255,255,255,0.07);
+  --text: #e8eaf6; --text-muted: #8892a4;
+  --radius: 12px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Hind Siliguri',sans-serif; background:var(--dark); color:var(--text); min-height:100vh; }
+a { text-decoration:none; color:inherit; }
+
+/* Sidebar */
+.admin-layout { display:flex; min-height:100vh; }
+.sidebar {
+  width:260px; background:var(--dark2);
+  border-right:1px solid var(--card-border);
+  display:flex; flex-direction:column;
+  position:fixed; top:0; left:0; height:100vh; z-index:100;
+  transition: transform 0.3s;
+}
+.sidebar-header {
+  padding:1.5rem 1.25rem;
+  border-bottom:1px solid var(--card-border);
+}
+.sidebar-logo {
+  display:flex; align-items:center; gap:0.6rem;
+  font-family:'Rajdhani',sans-serif; font-size:1.2rem; font-weight:700;
+}
+.sidebar-logo i { color:var(--green); }
+.sidebar-logo .badge {
+  background:var(--red); color:#fff;
+  font-size:0.6rem; padding:2px 6px; border-radius:8px; font-weight:700;
+}
+.sidebar-nav { flex:1; padding:1rem 0; overflow-y:auto; }
+.nav-section-title {
+  font-size:0.68rem; font-weight:700; letter-spacing:1px;
+  color:var(--text-muted); padding:0.5rem 1.25rem; text-transform:uppercase;
+}
+.sidebar-link {
+  display:flex; align-items:center; gap:0.75rem;
+  padding:0.65rem 1.25rem; font-size:0.88rem;
+  color:var(--text-muted); transition:all 0.2s; cursor:pointer;
+  border-left:3px solid transparent;
+}
+.sidebar-link:hover { background:var(--dark3); color:var(--text); }
+.sidebar-link.active { background:rgba(0,200,83,0.08); color:var(--green); border-left-color:var(--green); }
+.sidebar-link i { width:18px; text-align:center; }
+.sidebar-link .badge-count {
+  margin-left:auto; background:var(--red);
+  color:#fff; font-size:0.65rem; padding:1px 6px; border-radius:10px;
+}
+
+.sidebar-footer { padding:1rem 1.25rem; border-top:1px solid var(--card-border); }
+.admin-user { display:flex; align-items:center; gap:0.75rem; font-size:0.82rem; }
+.admin-user img { width:36px; height:36px; border-radius:50%; border:2px solid var(--green); }
+
+/* Main */
+.admin-main { margin-left:260px; flex:1; display:flex; flex-direction:column; }
+.admin-topbar {
+  background:var(--dark2); border-bottom:1px solid var(--card-border);
+  padding:1rem 1.5rem; display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:50;
+}
+.admin-topbar h1 { font-family:'Rajdhani',sans-serif; font-size:1.4rem; font-weight:700; }
+.topbar-right { display:flex; align-items:center; gap:1rem; }
+.topbar-btn {
+  padding:0.4rem 1rem; border-radius:8px; font-size:0.82rem;
+  border:none; cursor:pointer; font-family:'Hind Siliguri',sans-serif;
+  display:flex; align-items:center; gap:0.4rem; transition:all 0.2s;
+}
+.btn-back { background:var(--dark3); color:var(--text-muted); border:1px solid var(--card-border); }
+.btn-back:hover { color:var(--text); }
+
+.admin-content { padding:1.5rem; flex:1; }
+.admin-page { display:none; }
+.admin-page.active { display:block; }
+
+/* Cards */
+.stats-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:1rem; margin-bottom:2rem;
+}
+.stat-card {
+  background:var(--card-bg); border:1px solid var(--card-border);
+  border-radius:var(--radius); padding:1.25rem;
+  display:flex; flex-direction:column; gap:0.5rem;
+}
+.stat-card .stat-icon {
+  width:44px; height:44px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem; margin-bottom:0.25rem;
+}
+.stat-card .stat-value { font-family:'Rajdhani',sans-serif; font-size:1.8rem; font-weight:700; }
+.stat-card .stat-label { font-size:0.78rem; color:var(--text-muted); }
+.stat-card .stat-change { font-size:0.72rem; display:flex; align-items:center; gap:0.3rem; }
+.stat-green .stat-icon { background:rgba(0,200,83,0.1); color:var(--green); }
+.stat-gold .stat-icon { background:rgba(255,214,0,0.1); color:var(--gold); }
+.stat-blue .stat-icon { background:rgba(21,101,192,0.1); color:#64b5f6; }
+.stat-red .stat-icon { background:rgba(244,67,54,0.1); color:var(--red); }
+.stat-orange .stat-icon { background:rgba(255,152,0,0.1); color:var(--orange); }
+
+/* Panel Card */
+.panel-card {
+  background:var(--card-bg); border:1px solid var(--card-border);
+  border-radius:var(--radius); margin-bottom:1.5rem; overflow:hidden;
+}
+.panel-card-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1rem 1.25rem; border-bottom:1px solid var(--card-border);
+}
+.panel-card-header h3 {
+  font-family:'Rajdhani',sans-serif; font-size:1.1rem;
+  display:flex; align-items:center; gap:0.5rem;
+}
+.panel-card-header h3 i { color:var(--green); }
+.panel-card-body { padding:1.25rem; }
+
+/* Tables */
+.data-table { width:100%; border-collapse:collapse; font-size:0.83rem; }
+.data-table th {
+  padding:0.6rem 0.75rem; text-align:left;
+  color:var(--text-muted); font-weight:600;
+  background:rgba(255,255,255,0.02);
+  border-bottom:1px solid var(--card-border);
+  white-space:nowrap;
+}
+.data-table td {
+  padding:0.65rem 0.75rem; border-bottom:1px solid var(--card-border);
+  vertical-align:middle;
+}
+.data-table tr:last-child td { border-bottom:none; }
+.data-table tr:hover td { background:rgba(255,255,255,0.02); }
+
+/* Badges */
+.badge { display:inline-flex; align-items:center; gap:0.3rem; padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:600; }
+.badge-green { background:rgba(0,200,83,0.1); color:var(--green); border:1px solid rgba(0,200,83,0.2); }
+.badge-red { background:rgba(244,67,54,0.1); color:var(--red); border:1px solid rgba(244,67,54,0.2); }
+.badge-gold { background:rgba(255,214,0,0.1); color:var(--gold); border:1px solid rgba(255,214,0,0.2); }
+.badge-blue { background:rgba(21,101,192,0.1); color:#64b5f6; border:1px solid rgba(21,101,192,0.2); }
+.badge-orange { background:rgba(255,152,0,0.1); color:var(--orange); border:1px solid rgba(255,152,0,0.2); }
+
+/* Buttons */
+.btn { padding:0.4rem 0.9rem; border-radius:8px; border:none; cursor:pointer; font-size:0.8rem; font-family:'Hind Siliguri',sans-serif; display:inline-flex; align-items:center; gap:0.35rem; transition:all 0.2s; font-weight:600; }
+.btn-sm { padding:0.3rem 0.7rem; font-size:0.75rem; }
+.btn-primary { background:var(--green); color:#000; }
+.btn-primary:hover { background:var(--green-dark); }
+.btn-danger { background:rgba(244,67,54,0.15); color:var(--red); border:1px solid rgba(244,67,54,0.3); }
+.btn-danger:hover { background:rgba(244,67,54,0.25); }
+.btn-warning { background:rgba(255,152,0,0.15); color:var(--orange); border:1px solid rgba(255,152,0,0.3); }
+.btn-warning:hover { background:rgba(255,152,0,0.25); }
+.btn-info { background:rgba(21,101,192,0.15); color:#64b5f6; border:1px solid rgba(21,101,192,0.3); }
+.btn-info:hover { background:rgba(21,101,192,0.25); }
+.btn-gold { background:rgba(255,214,0,0.15); color:var(--gold); border:1px solid rgba(255,214,0,0.3); }
+.btn-gold:hover { background:rgba(255,214,0,0.25); }
+
+/* Match Result Form */
+.result-form {
+  background:var(--dark3); border-radius:10px; padding:1.25rem;
+  display:flex; flex-wrap:wrap; align-items:center; gap:1rem;
+}
+.result-form .team-result { display:flex; flex-direction:column; align-items:center; gap:0.4rem; flex:1; }
+.result-form .team-result label { font-size:0.8rem; color:var(--text-muted); }
+.result-form .team-flag-lg { font-size:2rem; }
+.result-form .team-name { font-weight:700; font-size:0.9rem; text-align:center; }
+.result-form .score-input {
+  width:60px; text-align:center; padding:0.4rem;
+  background:var(--dark); border:1px solid var(--card-border);
+  border-radius:8px; color:var(--gold);
+  font-family:'Rajdhani',sans-serif; font-size:1.5rem; font-weight:700;
+}
+.result-form .vs-sep { font-family:'Rajdhani',sans-serif; font-size:1.5rem; color:var(--text-muted); }
+
+/* Match Status */
+.match-status-select {
+  padding:0.35rem 0.6rem; background:var(--dark); border:1px solid var(--card-border);
+  border-radius:6px; color:var(--text); font-size:0.8rem;
+  font-family:'Hind Siliguri',sans-serif;
+}
+
+/* Form Controls */
+.form-row { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+.form-field { flex:1; min-width:150px; display:flex; flex-direction:column; gap:0.3rem; }
+.form-field label { font-size:0.78rem; color:var(--text-muted); }
+.form-control {
+  padding:0.55rem 0.75rem; background:var(--dark);
+  border:1px solid var(--card-border); border-radius:8px;
+  color:var(--text); font-family:'Hind Siliguri',sans-serif;
+  font-size:0.85rem; transition:border-color 0.2s;
+}
+.form-control:focus { outline:none; border-color:var(--green); }
+
+/* Tabs */
+.tab-nav { display:flex; gap:0.4rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+.tab-btn {
+  padding:0.45rem 1rem; border-radius:8px;
+  background:var(--dark3); border:1px solid var(--card-border);
+  color:var(--text-muted); font-size:0.82rem; cursor:pointer;
+  font-family:'Hind Siliguri',sans-serif;
+  display:flex; align-items:center; gap:0.4rem; transition:all 0.2s;
+}
+.tab-btn:hover { border-color:var(--green); color:var(--green); }
+.tab-btn.active { background:rgba(0,200,83,0.12); border-color:var(--green); color:var(--green); }
+
+/* Alerts */
+.alert { padding:0.75rem 1rem; border-radius:8px; font-size:0.85rem; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
+.alert-success { background:rgba(0,200,83,0.1); border:1px solid rgba(0,200,83,0.2); color:var(--green); }
+.alert-warning { background:rgba(255,152,0,0.1); border:1px solid rgba(255,152,0,0.2); color:var(--orange); }
+.alert-info { background:rgba(21,101,192,0.1); border:1px solid rgba(21,101,192,0.2); color:#64b5f6; }
+
+/* Login */
+.admin-login {
+  display:flex; align-items:center; justify-content:center;
+  min-height:100vh; background:var(--dark);
+}
+.login-box {
+  background:var(--dark2); border:1px solid var(--card-border);
+  border-radius:16px; padding:2.5rem; width:100%; max-width:380px; text-align:center;
+}
+.login-icon { font-size:3rem; color:var(--red); margin-bottom:1rem; }
+.login-box h2 { font-family:'Rajdhani',sans-serif; font-size:1.5rem; color:var(--gold); margin-bottom:0.5rem; }
+.login-box p { color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem; }
+.login-form input {
+  width:100%; padding:0.7rem 1rem; margin-bottom:0.75rem;
+  background:var(--dark); border:1px solid var(--card-border);
+  border-radius:8px; color:var(--text);
+  font-family:'Hind Siliguri',sans-serif; font-size:0.9rem;
+}
+.login-form input:focus { outline:none; border-color:var(--red); }
+.login-btn {
+  width:100%; padding:0.75rem; background:var(--red); color:#fff;
+  border:none; border-radius:8px; font-size:1rem; font-weight:700;
+  cursor:pointer; font-family:'Hind Siliguri',sans-serif;
+  transition:all 0.2s;
+}
+.login-btn:hover { background:#c62828; }
+.login-error { color:var(--red); font-size:0.8rem; margin-top:0.5rem; }
+
+/* Toast */
+.admin-toast {
+  position:fixed; bottom:2rem; right:2rem; z-index:9999;
+  padding:0.75rem 1.25rem; border-radius:10px;
+  font-size:0.88rem; font-weight:500;
+  animation:slideIn 0.3s ease; display:none; max-width:340px;
+}
+.admin-toast.show { display:flex; align-items:center; gap:0.5rem; }
+.admin-toast.success { background:var(--green); color:#000; }
+.admin-toast.error { background:var(--red); color:#fff; }
+.admin-toast.info { background:var(--blue); color:#fff; }
+@keyframes slideIn { from { transform:translateX(100px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+.hidden { display:none !important; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:var(--dark2); }
+::-webkit-scrollbar-thumb { background:var(--dark3); border-radius:3px; }
+
+/* Responsive */
+@media (max-width:768px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .admin-main { margin-left:0; }
+  .stats-grid { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- Admin Login -->
+<div id="admin-login" class="admin-login">
+  <div class="login-box">
+    <div class="login-icon"><i class="fas fa-shield-alt"></i></div>
+    <h2>Admin Panel</h2>
+    <p>FIFA 2026 BetZone পরিচালনা প্যানেল</p>
+    <div class="login-form">
+      <input type="text" id="admin-username" placeholder="ইউজারনেম" value="admin">
+      <input type="password" id="admin-password" placeholder="পাসওয়ার্ড">
+      <button class="login-btn" onclick="adminLogin()"><i class="fas fa-lock-open"></i> প্রবেশ করুন</button>
+      <p class="login-error" id="login-error"></p>
+    </div>
+    <p style="font-size:0.72rem;color:var(--text-muted);margin-top:1rem;">
+      Demo: admin / admin123
+    </p>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="admin-panel" class="admin-layout hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="fas fa-futbol"></i>
+        <span>BetZone</span>
+        <span class="badge">ADMIN</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">ড্যাশবোর্ড</div>
+      <div class="sidebar-link active" onclick="showAdminPage('dashboard', this)">
+        <i class="fas fa-tachometer-alt"></i> ওভারভিউ
+      </div>
+
+      <div class="nav-section-title">ম্যাচ ব্যবস্থাপনা</div>
+      <div class="sidebar-link" onclick="showAdminPage('matches', this)">
+        <i class="fas fa-futbol"></i> ম্যাচ তালিকা
+      </div>
+      <div class="sidebar-link" onclick="showAdminPage('results', this)">
+        <i class="fas fa-flag-checkered"></i> ফলাফল এন্ট্রি
+      </div>
+      <div class="sidebar-link" onclick="showAdminPage('knockout-admin', this)">
+        <i class="fas fa-trophy"></i> নকআউট ব্যবস্থাপনা
+      </div>
+
+      <div class="nav-section-title">ব্যবহারকারী</div>
+      <div class="sidebar-link" onclick="showAdminPage('users', this)">
+        <i class="fas fa-users"></i> সকল ব্যবহারকারী
+      </div>
+      <div class="sidebar-link" onclick="showAdminPage('bets', this)">
+        <i class="fas fa-ticket-alt"></i> সকল বেট
+      </div>
+      <div class="sidebar-link" onclick="showAdminPage('transactions', this)">
+        <i class="fas fa-exchange-alt"></i> লেনদেন <span class="badge-count" id="pending-tx-count">0</span>
+      </div>
+
+      <div class="nav-section-title">সেটিংস</div>
+      <div class="sidebar-link" onclick="showAdminPage('settings', this)">
+        <i class="fas fa-cog"></i> সাইট সেটিংস
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user">
+        <img src="https://ui-avatars.com/api/?name=Admin&background=f44336&color=fff&size=36" alt="Admin">
+        <div>
+          <div style="font-weight:700;font-size:0.85rem;">Administrator</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);">Super Admin</div>
+        </div>
+        <button onclick="adminLogout()" style="margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.9rem;" title="লগআউট">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <button onclick="toggleSidebar()" style="background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 id="admin-page-title">ড্যাশবোর্ড</h1>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn btn-back" onclick="window.location.href='index.html'">
+          <i class="fas fa-arrow-left"></i> মূল সাইট
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- Dashboard -->
+      <div id="page-dashboard" class="admin-page active">
+        <div class="stats-grid">
+          <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value" id="stat-users">0</div>
+            <div class="stat-label">মোট ব্যবহারকারী</div>
+          </div>
+          <div class="stat-card stat-gold">
+            <div class="stat-icon"><i class="fas fa-coins"></i></div>
+            <div class="stat-value" id="stat-total-bets">0</div>
+            <div class="stat-label">মোট বেট</div>
+          </div>
+          <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+            <div class="stat-value" id="stat-bet-amount">৳০</div>
+            <div class="stat-label">মোট বেট টাকা</div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-icon"><i class="fas fa-futbol"></i></div>
+            <div class="stat-value" id="stat-live-matches">0</div>
+            <div class="stat-label">লাইভ ম্যাচ</div>
+          </div>
+          <div class="stat-card stat-orange">
+            <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+            <div class="stat-value" id="stat-pending-tx">0</div>
+            <div class="stat-label">পেন্ডিং উইথড্রো</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-fire"></i> সাম্প্রতিক বেট</h3>
+            <button class="btn btn-info btn-sm" onclick="showAdminPage('bets', null)"><i class="fas fa-eye"></i> সব দেখুন</button>
+          </div>
+          <div class="panel-card-body">
+            <div id="recent-bets-table">
+              <p style="color:var(--text-muted);text-align:center;padding:2rem;">লোড হচ্ছে...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-circle" style="color:#f44336;font-size:0.6rem;"></i> লাইভ ম্যাচ</h3>
+          </div>
+          <div class="panel-card-body" id="dashboard-live-matches">
+            <p style="color:var(--text-muted);text-align:center;padding:2rem;">কোনো লাইভ ম্যাচ নেই</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Matches Page -->
+      <div id="page-matches" class="admin-page">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="filterAdminMatches('all',this)">সব ম্যাচ</button>
+          <button class="tab-btn" onclick="filterAdminMatches('live',this)"><span style="color:#f44336;">●</span> লাইভ</button>
+          <button class="tab-btn" onclick="filterAdminMatches('upcoming',this)">আসছে</button>
+          <button class="tab-btn" onclick="filterAdminMatches('finished',this)">শেষ</button>
+        </div>
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-futbol"></i> ম্যাচ তালিকা</h3>
+          </div>
+          <div class="panel-card-body" style="overflow-x:auto;">
+            <table class="data-table" id="matches-table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>গ্রুপ</th><th>দল A</th><th>দল B</th>
+                  <th>তারিখ</th><th>সময়</th><th>স্ট্যাটাস</th><th>স্কোর</th><th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="matches-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Entry -->
+      <div id="page-results" class="admin-page">
+        <div class="alert alert-info"><i class="fas fa-info-circle"></i> ম্যাচ শেষ হলে এখান থেকে ফলাফল এন্ট্রি করুন। উইনারদের স্বয়ংক্রিয়ভাবে টাকা দেওয়া হবে।</div>
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-flag-checkered"></i> ফলাফল এন্ট্রি</h3>
+          </div>
+          <div class="panel-card-body" id="results-entry-list">
+            <p style="color:var(--text-muted);text-align:center;padding:2rem;">আপকামিং/লাইভ ম্যাচ লোড হচ্ছে...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Knockout Admin -->
+      <div id="page-knockout-admin" class="admin-page">
+        <div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> নকআউট পর্বে দলের নাম আপডেট করুন (গ্রুপ পর্ব শেষ হলে)।</div>
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-trophy"></i> নকআউট ম্যাচ আপডেট</h3>
+          </div>
+          <div class="panel-card-body" id="knockout-admin-list">
+            <p style="color:var(--text-muted);text-align:center;padding:2rem;">লোড হচ্ছে...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users -->
+      <div id="page-users" class="admin-page">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-users"></i> সকল ব্যবহারকারী</h3>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+              <input type="text" id="user-search" placeholder="ইমেইল/নাম খুঁজুন..." class="form-control" style="width:220px;" oninput="searchUsers()">
+            </div>
+          </div>
+          <div class="panel-card-body" style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr>
+                <th>নাম</th><th>ইমেইল</th><th>ব্যালেন্স</th>
+                <th>মোট বেট</th><th>নিবন্ধন</th><th>অ্যাকশন</th>
+              </tr></thead>
+              <tbody id="users-tbody"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bets -->
+      <div id="page-bets" class="admin-page">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-ticket-alt"></i> সকল বেট</h3>
+          </div>
+          <div class="panel-card-body" style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr>
+                <th>ব্যবহারকারী</th><th>ম্যাচ</th><th>দল</th>
+                <th>পরিমাণ</th><th>ফলাফল</th><th>তারিখ</th>
+              </tr></thead>
+              <tbody id="bets-tbody"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions -->
+      <div id="page-transactions" class="admin-page">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="filterTransactions('all',this)">সব</button>
+          <button class="tab-btn" onclick="filterTransactions('deposit',this)">ডিপোজিট</button>
+          <button class="tab-btn" onclick="filterTransactions('withdraw',this)">উইথড্রো</button>
+          <button class="tab-btn" onclick="filterTransactions('pending',this)">পেন্ডিং</button>
+        </div>
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-exchange-alt"></i> লেনদেন তালিকা</h3>
+          </div>
+          <div class="panel-card-body" style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr>
+                <th>ব্যবহারকারী</th><th>ধরন</th><th>পরিমাণ</th>
+                <th>স্ট্যাটাস</th><th>তারিখ</th><th>অ্যাকশন</th>
+              </tr></thead>
+              <tbody id="transactions-tbody"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="page-settings" class="admin-page">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-cog"></i> সাইট সেটিংস</h3>
+          </div>
+          <div class="panel-card-body">
+            <div class="form-row">
+              <div class="form-field">
+                <label>সর্বনিম্ন বেট (টাকা)</label>
+                <input type="number" class="form-control" id="setting-min-bet" value="50">
+              </div>
+              <div class="form-field">
+                <label>সর্বোচ্চ বেট (টাকা)</label>
+                <input type="number" class="form-control" id="setting-max-bet" value="10000">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>সর্বনিম্ন ডিপোজিট (টাকা)</label>
+                <input type="number" class="form-control" id="setting-min-dep" value="100">
+              </div>
+              <div class="form-field">
+                <label>সর্বনিম্ন উইথড্রো (টাকা)</label>
+                <input type="number" class="form-control" id="setting-min-wd" value="500">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>স্বাগতম বোনাস (টাকা)</label>
+                <input type="number" class="form-control" id="setting-welcome" value="1000">
+              </div>
+              <div class="form-field">
+                <label>প্ল্যাটফর্ম কমিশন (%)</label>
+                <input type="number" class="form-control" id="setting-commission" value="5">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">
+              <i class="fas fa-save"></i> সেটিংস সেভ করুন
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3><i class="fas fa-shield-alt"></i> অ্যাডমিন পাসওয়ার্ড পরিবর্তন</h3>
+          </div>
+          <div class="panel-card-body">
+            <div class="form-row">
+              <div class="form-field">
+                <label>নতুন পাসওয়ার্ড</label>
+                <input type="password" class="form-control" id="new-admin-pass" placeholder="নতুন পাসওয়ার্ড">
+              </div>
+              <div class="form-field">
+                <label>নিশ্চিত করুন</label>
+                <input type="password" class="form-control" id="confirm-admin-pass" placeholder="পাসওয়ার্ড নিশ্চিত করুন">
+              </div>
+            </div>
+            <button class="btn btn-warning" onclick="changeAdminPassword()">
+              <i class="fas fa-key"></i> পাসওয়ার্ড পরিবর্তন করুন
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end admin-content -->
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="admin-toast" class="admin-toast"></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="data.js"></script>
+<script>
+// ===== ADMIN AUTH =====
+const ADMIN_CREDENTIALS = { username: 'admin', password: 'admin123' };
+let adminLoggedIn = false;
+let allTxFilter = 'all';
+let allMatchFilter = 'all';
+let allUsersData = [];
+
+function adminLogin() {
+  const u = document.getElementById('admin-username').value;
+  const p = document.getElementById('admin-password').value;
+  const storedPass = localStorage.getItem('admin_password') || ADMIN_CREDENTIALS.password;
+  if (u === ADMIN_CREDENTIALS.username && p === storedPass) {
+    adminLoggedIn = true;
+    document.getElementById('admin-login').classList.add('hidden');
+    document.getElementById('admin-panel').classList.remove('hidden');
+    loadDashboard();
+    loadAllAdminData();
+  } else {
+    document.getElementById('login-error').textContent = 'ভুল ইউজারনেম বা পাসওয়ার্ড';
+  }
+}
+
+function adminLogout() {
+  adminLoggedIn = false;
+  document.getElementById('admin-login').classList.remove('hidden');
+  document.getElementById('admin-panel').classList.add('hidden');
+}
+
+// Enter key login
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !adminLoggedIn) adminLogin();
+});
+
+// ===== NAVIGATION =====
+function showAdminPage(page, el) {
+  document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+
+  const titles = {
+    dashboard: 'ড্যাশবোর্ড', matches: 'ম্যাচ তালিকা',
+    results: 'ফলাফল এন্ট্রি', 'knockout-admin': 'নকআউট ব্যবস্থাপনা',
+    users: 'ব্যবহারকারী', bets: 'বেট তালিকা',
+    transactions: 'লেনদেন', settings: 'সেটিংস'
+  };
+  document.getElementById('admin-page-title').textContent = titles[page] || page;
+
+  if (page === 'matches') renderAdminMatches();
+  if (page === 'results') renderResultsEntry();
+  if (page === 'knockout-admin') renderKnockoutAdmin();
+  if (page === 'users') loadUsers();
+  if (page === 'bets') loadBets();
+  if (page === 'transactions') loadTransactions();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ===== LOAD DATA =====
+async function loadDashboard() {
+  try {
+    const [usersSnap, betsSnap, txSnap] = await Promise.all([
+      db.collection('users').get(),
+      db.collection('bets').get(),
+      db.collection('transactions').where('status','==','pending').get()
+    ]);
+
+    document.getElementById('stat-users').textContent = usersSnap.size;
+    document.getElementById('stat-total-bets').textContent = betsSnap.size;
+
+    let totalBetAmt = 0;
+    betsSnap.forEach(d => totalBetAmt += d.data().amount || 0);
+    document.getElementById('stat-bet-amount').textContent = '৳' + formatN(totalBetAmt);
+
+    const liveMatches = GROUP_MATCHES.filter(m => m.status === 'live').length;
+    document.getElementById('stat-live-matches').textContent = liveMatches;
+
+    const pendingCount = txSnap.size;
+    document.getElementById('stat-pending-tx').textContent = pendingCount;
+    document.getElementById('pending-tx-count').textContent = pendingCount;
+
+    // Recent bets
+    const recentBets = [];
+    betsSnap.forEach(d => recentBets.push({id: d.id, ...d.data()}));
+    recentBets.sort((a,b) => (b.placed?.seconds||0) - (a.placed?.seconds||0));
+    const recent5 = recentBets.slice(0, 5);
+
+    if (recent5.length === 0) {
+      document.getElementById('recent-bets-table').innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:1rem;">কোনো বেট নেই</p>';
+    } else {
+      document.getElementById('recent-bets-table').innerHTML = `
+        <table class="data-table">
+          <thead><tr><th>ম্যাচ</th><th>দল</th><th>পরিমাণ</th><th>ফলাফল</th></tr></thead>
+          <tbody>${recent5.map(b => {
+            const match = GROUP_MATCHES.find(m => m.id === b.matchId);
+            return `<tr>
+              <td>${match ? `${match.teamA} vs ${match.teamB}` : b.matchId}</td>
+              <td><strong>${b.team}</strong></td>
+              <td>৳${formatN(b.amount)}</td>
+              <td>${b.settled ? (b.won ? '<span class="badge badge-green">🏆 জয়</span>' : '<span class="badge badge-red">❌ হার</span>') : '<span class="badge badge-gold">⏳ অপেক্ষা</span>'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>`;
+    }
+
+    // Live matches dashboard
+    const liveList = GROUP_MATCHES.filter(m => m.status === 'live');
+    if (liveList.length > 0) {
+      document.getElementById('dashboard-live-matches').innerHTML = liveList.map(m => `
+        <div style="display:flex;align-items:center;gap:1rem;padding:0.75rem;background:rgba(244,67,54,0.05);border:1px solid rgba(244,67,54,0.15);border-radius:8px;margin-bottom:0.5rem;">
+          <span style="color:#f44336;font-size:0.7rem;">● লাইভ</span>
+          <span style="flex:1;">${TEAM_FLAGS[m.teamA]||''} ${m.teamA} <strong>${m.scoreA} - ${m.scoreB}</strong> ${m.teamB} ${TEAM_FLAGS[m.teamB]||''}</span>
+          <span style="font-size:0.75rem;color:var(--text-muted);">গ্রুপ ${m.group}</span>
+        </div>`).join('');
+    }
+  } catch(e) { console.error(e); }
+}
+
+async function loadAllAdminData() {
+  loadDashboard();
+}
+
+// ===== MATCHES ADMIN =====
+function renderAdminMatches(filter = allMatchFilter) {
+  allMatchFilter = filter;
+  let matches = GROUP_MATCHES;
+  if (filter !== 'all') matches = matches.filter(m => m.status === filter);
+
+  const tbody = document.getElementById('matches-tbody');
+  tbody.innerHTML = matches.map(m => `
+    <tr>
+      <td><code style="font-size:0.72rem;">${m.id}</code></td>
+      <td><span class="badge badge-gold">গ্রুপ ${m.group}</span></td>
+      <td>${TEAM_FLAGS[m.teamA]||''} ${m.teamA}</td>
+      <td>${TEAM_FLAGS[m.teamB]||''} ${m.teamB}</td>
+      <td>${m.date}</td>
+      <td>${m.time}</td>
+      <td>
+        <select class="match-status-select" onchange="updateMatchStatus('${m.id}', this.value)">
+          <option value="upcoming" ${m.status==='upcoming'?'selected':''}>আসছে</option>
+          <option value="live" ${m.status==='live'?'selected':''}>লাইভ</option>
+          <option value="finished" ${m.status==='finished'?'selected':''}>শেষ</option>
+        </select>
+      </td>
+      <td>${m.scoreA !== null ? `${m.scoreA} - ${m.scoreB}` : '-'}</td>
+      <td>
+        <button class="btn btn-warning btn-sm" onclick="openResultEntry('${m.id}')">
+          <i class="fas fa-edit"></i> ফলাফল
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterAdminMatches(filter, btn) {
+  document.querySelectorAll('#page-matches .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAdminMatches(filter);
+}
+
+function updateMatchStatus(matchId, newStatus) {
+  const match = GROUP_MATCHES.find(m => m.id === matchId);
+  if (match) {
+    match.status = newStatus;
+    showAdminToast(`ম্যাচ ${matchId} স্ট্যাটাস → ${newStatus}`, 'success');
+    // In production: update Firestore
+  }
+}
+
+// ===== RESULTS ENTRY =====
+function renderResultsEntry() {
+  const list = document.getElementById('results-entry-list');
+  const matches = GROUP_MATCHES.filter(m => m.status === 'live' || m.status === 'upcoming');
+
+  if (matches.length === 0) {
+    list.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:2rem;">কোনো লাইভ/আসছে ম্যাচ নেই</p>';
+    return;
+  }
+
+  list.innerHTML = matches.map(m => `
+    <div style="border:1px solid var(--card-border);border-radius:10px;padding:1.25rem;margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span><span class="badge badge-gold">গ্রুপ ${m.group}</span> &nbsp;${m.date} ${m.time}</span>
+        <span class="badge ${m.status==='live'?'badge-red':'badge-blue'}">${m.status==='live'?'লাইভ':'আসছে'}</span>
+      </div>
+      <div class="result-form">
+        <div class="team-result">
+          <span class="team-flag-lg">${TEAM_FLAGS[m.teamA]||'🏳️'}</span>
+          <span class="team-name">${m.teamA}</span>
+          <input type="number" class="score-input" id="score-a-${m.id}" value="${m.scoreA||0}" min="0">
+        </div>
+        <span class="vs-sep">VS</span>
+        <div class="team-result">
+          <span class="team-flag-lg">${TEAM_FLAGS[m.teamB]||'🏳️'}</span>
+          <span class="team-name">${m.teamB}</span>
+          <input type="number" class="score-input" id="score-b-${m.id}" value="${m.scoreB||0}" min="0">
+        </div>
+      </div>
+      <div style="display:flex;gap:0.75rem;margin-top:1rem;flex-wrap:wrap;">
+        <button class="btn btn-warning" onclick="setMatchLive('${m.id}')">
+          <i class="fas fa-play"></i> লাইভ করুন
+        </button>
+        <button class="btn btn-primary" onclick="submitResult('${m.id}')">
+          <i class="fas fa-flag-checkered"></i> ফলাফল সেভ ও শেষ করুন
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setMatchLive(matchId) {
+  const match = GROUP_MATCHES.find(m => m.id === matchId);
+  if (match) {
+    match.status = 'live';
+    showAdminToast(`${match.teamA} vs ${match.teamB} এখন লাইভ!`, 'success');
+    renderResultsEntry();
+  }
+}
+
+async function submitResult(matchId) {
+  const match = GROUP_MATCHES.find(m => m.id === matchId);
+  if (!match) return;
+
+  const scoreA = parseInt(document.getElementById(`score-a-${matchId}`).value) || 0;
+  const scoreB = parseInt(document.getElementById(`score-b-${matchId}`).value) || 0;
+
+  match.scoreA = scoreA;
+  match.scoreB = scoreB;
+  match.status = 'finished';
+
+  // Determine winner
+  let winnerSide = null;
+  if (scoreA > scoreB) winnerSide = 'A';
+  else if (scoreB > scoreA) winnerSide = 'B';
+  // Draw = no winner (both lose in this system)
+
+  try {
+    // Get all bets for this match
+    const betsSnap = await db.collection('bets').where('matchId', '==', matchId).where('settled', '==', false).get();
+    const batch = db.batch();
+    let winnersCount = 0;
+    let totalPool = 0;
+    let winnerPool = 0;
+
+    const allBets = [];
+    betsSnap.forEach(doc => { allBets.push({id: doc.id, ...doc.data()}); totalPool += doc.data().amount || 0; });
+    allBets.forEach(b => { if (b.teamSide === winnerSide) winnerPool += b.amount || 0; });
+
+    for (const bet of allBets) {
+      const betRef = db.collection('bets').doc(bet.id);
+      const won = winnerSide && bet.teamSide === winnerSide;
+      batch.update(betRef, { settled: true, won });
+
+      if (won && winnerPool > 0) {
+        // Payout: proportional share of total pool
+        const share = bet.amount / winnerPool;
+        const payout = Math.floor(totalPool * share * 0.95); // 5% commission
+        const userRef = db.collection('users').doc(bet.userId);
+        // Increment balance
+        batch.update(userRef, { balance: firebase.firestore.FieldValue.increment(payout) });
+        winnersCount++;
+      }
+    }
+
+    await batch.commit();
+
+    // Update match in Firestore if it exists
+    try {
+      await db.collection('matches').doc(matchId).set({ scoreA, scoreB, status: 'finished' }, { merge: true });
+    } catch(e) {}
+
+    showAdminToast(`✅ ফলাফল সেভ! ${match.teamA} ${scoreA} - ${scoreB} ${match.teamB}. ${winnersCount} জন উইনার।`, 'success');
+    renderResultsEntry();
+    renderAdminMatches();
+  } catch(e) {
+    console.error(e);
+    showAdminToast('ফলাফল সেভ ব্যর্থ: ' + e.message, 'error');
+  }
+}
+
+// ===== KNOCKOUT ADMIN =====
+function renderKnockoutAdmin() {
+  const list = document.getElementById('knockout-admin-list');
+  list.innerHTML = KNOCKOUT_MATCHES.map(m => `
+    <div style="display:flex;align-items:center;gap:1rem;padding:0.75rem;border:1px solid var(--card-border);border-radius:8px;margin-bottom:0.5rem;flex-wrap:wrap;">
+      <span class="badge badge-gold" style="min-width:90px;">${m.round}</span>
+      <span style="font-size:0.78rem;color:var(--text-muted);">${m.date}</span>
+      <input class="form-control" style="flex:1;min-width:120px;" value="${m.teamA}" id="ko-a-${m.id}" placeholder="দল A">
+      <span style="color:var(--text-muted);">VS</span>
+      <input class="form-control" style="flex:1;min-width:120px;" value="${m.teamB}" id="ko-b-${m.id}" placeholder="দল B">
+      <select class="match-status-select" id="ko-status-${m.id}">
+        <option value="upcoming" ${m.status==='upcoming'?'selected':''}>আসছে</option>
+        <option value="live" ${m.status==='live'?'selected':''}>লাইভ</option>
+        <option value="finished" ${m.status==='finished'?'selected':''}>শেষ</option>
+      </select>
+      <input type="number" class="score-input" style="width:50px;" id="ko-sa-${m.id}" value="${m.scoreA||0}" min="0">
+      <span>-</span>
+      <input type="number" class="score-input" style="width:50px;" id="ko-sb-${m.id}" value="${m.scoreB||0}" min="0">
+      <button class="btn btn-primary btn-sm" onclick="updateKnockoutMatch('${m.id}')">
+        <i class="fas fa-save"></i> সেভ
+      </button>
+    </div>
+  `).join('');
+}
+
+function updateKnockoutMatch(matchId) {
+  const match = KNOCKOUT_MATCHES.find(m => m.id === matchId);
+  if (!match) return;
+  match.teamA = document.getElementById(`ko-a-${matchId}`).value;
+  match.teamB = document.getElementById(`ko-b-${matchId}`).value;
+  match.status = document.getElementById(`ko-status-${matchId}`).value;
+  match.scoreA = parseInt(document.getElementById(`ko-sa-${matchId}`).value) || 0;
+  match.scoreB = parseInt(document.getElementById(`ko-sb-${matchId}`).value) || 0;
+  if (match.status === 'finished') {
+    match.winner = match.scoreA > match.scoreB ? match.teamA : match.teamB;
+  }
+  showAdminToast('নকআউট ম্যাচ আপডেট হয়েছে', 'success');
+}
+
+// ===== USERS =====
+async function loadUsers() {
+  try {
+    const snap = await db.collection('users').get();
+    allUsersData = [];
+    snap.forEach(d => allUsersData.push({id: d.id, ...d.data()}));
+    renderUsersTable(allUsersData);
+  } catch(e) {
+    document.getElementById('users-tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">লোড ব্যর্থ</td></tr>';
+  }
+}
+
+function renderUsersTable(users) {
+  const tbody = document.getElementById('users-tbody');
+  if (users.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem;">কোনো ব্যবহারকারী নেই</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <img src="${u.photo||''}" alt="" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--card-border);" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(u.name||'U')}&size=28'">
+          <span>${u.name||'N/A'}</span>
+        </div>
+      </td>
+      <td style="font-size:0.78rem;color:var(--text-muted);">${u.email||''}</td>
+      <td><strong style="color:var(--green);">৳${formatN(u.balance||0)}</strong></td>
+      <td>${u.totalBets||0}</td>
+      <td style="font-size:0.75rem;color:var(--text-muted);">${u.createdAt ? new Date(u.createdAt.seconds*1000).toLocaleDateString('bn-BD') : 'N/A'}</td>
+      <td>
+        <button class="btn btn-info btn-sm" onclick="addBalancePrompt('${u.id}','${u.name}')">
+          <i class="fas fa-plus"></i> ব্যালেন্স
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function searchUsers() {
+  const q = document.getElementById('user-search').value.toLowerCase();
+  const filtered = allUsersData.filter(u =>
+    (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)
+  );
+  renderUsersTable(filtered);
+}
+
+async function addBalancePrompt(uid, name) {
+  const amount = prompt(`${name} এর জন্য কত টাকা যোগ করবেন?`);
+  if (!amount || isNaN(amount)) return;
+  try {
+    await db.collection('users').doc(uid).update({
+      balance: firebase.firestore.FieldValue.increment(parseFloat(amount))
+    });
+    showAdminToast(`${name} এর ব্যালেন্সে ৳${formatN(amount)} যোগ হয়েছে`, 'success');
+    loadUsers();
+  } catch(e) { showAdminToast('ব্যর্থ: ' + e.message, 'error'); }
+}
+
+// ===== BETS =====
+async function loadBets() {
+  try {
+    const snap = await db.collection('bets').orderBy('placed','desc').limit(100).get();
+    const tbody = document.getElementById('bets-tbody');
+    if (snap.empty) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem;">কোনো বেট নেই</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    snap.forEach(doc => {
+      const b = doc.data();
+      const match = GROUP_MATCHES.find(m => m.id === b.matchId);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-size:0.78rem;">${b.userId?.slice(0,8)||'N/A'}...</td>
+        <td style="font-size:0.8rem;">${match ? `${match.teamA} vs ${match.teamB}` : b.matchId}</td>
+        <td><strong>${b.team||''}</strong></td>
+        <td style="color:var(--gold);">৳${formatN(b.amount||0)}</td>
+        <td>${b.settled ? (b.won ? '<span class="badge badge-green">🏆 জয়</span>' : '<span class="badge badge-red">❌ হার</span>') : '<span class="badge badge-gold">⏳ পেন্ডিং</span>'}</td>
+        <td style="font-size:0.75rem;color:var(--text-muted);">${b.placed ? new Date(b.placed.seconds*1000).toLocaleDateString('bn-BD') : 'N/A'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch(e) { console.error(e); }
+}
+
+// ===== TRANSACTIONS =====
+async function loadTransactions(filter = allTxFilter) {
+  try {
+    let query = db.collection('transactions').orderBy('createdAt','desc').limit(100);
+    const snap = await query.get();
+    const tbody = document.getElementById('transactions-tbody');
+    let txs = [];
+    snap.forEach(doc => txs.push({id: doc.id, ...doc.data()}));
+
+    if (filter === 'deposit') txs = txs.filter(t => t.type === 'deposit');
+    else if (filter === 'withdraw') txs = txs.filter(t => t.type === 'withdraw');
+    else if (filter === 'pending') txs = txs.filter(t => t.status === 'pending');
+
+    if (txs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem;">কোনো লেনদেন নেই</td></tr>';
+      return;
+    }
+    tbody.innerHTML = txs.map(t => `
+      <tr>
+        <td style="font-size:0.78rem;">${t.userId?.slice(0,8)||'N/A'}...</td>
+        <td>
+          <span class="badge ${t.type==='deposit'?'badge-green':'badge-orange'}">
+            ${t.type==='deposit'?'ডিপোজিট':'উইথড্রো'}
+          </span>
+        </td>
+        <td style="color:var(--gold);font-weight:700;">৳${formatN(t.amount||0)}</td>
+        <td>
+          <span class="badge ${t.status==='pending'?'badge-gold':t.status==='approved'?'badge-green':'badge-red'}">
+            ${t.status==='pending'?'পেন্ডিং':t.status==='approved'?'অনুমোদিত':'বাতিল'}
+          </span>
+        </td>
+        <td style="font-size:0.75rem;color:var(--text-muted);">${t.createdAt ? new Date(t.createdAt.seconds*1000).toLocaleDateString('bn-BD') : 'N/A'}</td>
+        <td>
+          ${t.type==='withdraw' && t.status==='pending' ? `
+            <button class="btn btn-primary btn-sm" onclick="approveTx('${t.id}','${t.userId}',${t.amount})">
+              <i class="fas fa-check"></i> অনুমোদন
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="rejectTx('${t.id}','${t.userId}',${t.amount})" style="margin-left:4px;">
+              <i class="fas fa-times"></i> বাতিল
+            </button>
+          ` : '<span style="color:var(--text-muted);font-size:0.75rem;">—</span>'}
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) { console.error(e); }
+}
+
+function filterTransactions(filter, btn) {
+  allTxFilter = filter;
+  document.querySelectorAll('#page-transactions .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadTransactions(filter);
+}
+
+async function approveTx(txId, userId, amount) {
+  try {
+    await db.collection('transactions').doc(txId).update({ status: 'approved' });
+    showAdminToast(`উইথড্রো ৳${formatN(amount)} অনুমোদিত!`, 'success');
+    loadTransactions(allTxFilter);
+    loadDashboard();
+  } catch(e) { showAdminToast('ব্যর্থ', 'error'); }
+}
+
+async function rejectTx(txId, userId, amount) {
+  try {
+    await db.collection('transactions').doc(txId).update({ status: 'rejected' });
+    // Refund
+    await db.collection('users').doc(userId).update({ balance: firebase.firestore.FieldValue.increment(amount) });
+    showAdminToast(`উইথড্রো বাতিল, ৳${formatN(amount)} ফেরত দেওয়া হয়েছে`, 'info');
+    loadTransactions(allTxFilter);
+  } catch(e) { showAdminToast('ব্যর্থ', 'error'); }
+}
+
+// ===== SETTINGS =====
+function saveSettings() {
+  const settings = {
+    minBet: document.getElementById('setting-min-bet').value,
+    maxBet: document.getElementById('setting-max-bet').value,
+    minDeposit: document.getElementById('setting-min-dep').value,
+    minWithdraw: document.getElementById('setting-min-wd').value,
+    welcomeBonus: document.getElementById('setting-welcome').value,
+    commission: document.getElementById('setting-commission').value
+  };
+  localStorage.setItem('site_settings', JSON.stringify(settings));
+  showAdminToast('সেটিংস সেভ হয়েছে', 'success');
+}
+
+function changeAdminPassword() {
+  const np = document.getElementById('new-admin-pass').value;
+  const cp = document.getElementById('confirm-admin-pass').value;
+  if (!np) { showAdminToast('পাসওয়ার্ড দিন', 'error'); return; }
+  if (np !== cp) { showAdminToast('পাসওয়ার্ড মিলছে না', 'error'); return; }
+  localStorage.setItem('admin_password', np);
+  showAdminToast('পাসওয়ার্ড পরিবর্তন হয়েছে', 'success');
+  document.getElementById('new-admin-pass').value = '';
+  document.getElementById('confirm-admin-pass').value = '';
+}
+
+// ===== TOAST =====
+function showAdminToast(msg, type = 'info') {
+  const toast = document.getElementById('admin-toast');
+  toast.textContent = msg;
+  toast.className = `admin-toast show ${type}`;
+  setTimeout(() => { toast.classList.remove('show'); }, 3500);
+}
+
+// ===== HELPERS =====
+function formatN(n) { return Math.round(n).toLocaleString('bn-BD'); }
+function openResultEntry(matchId) {
+  showAdminPage('results', document.querySelector('[onclick*="results"]'));
+}
+</script>
+</body>
+</html>
